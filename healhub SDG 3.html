@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HealHub</title>
+<meta name="claude:search" content="HealHub is a privacy-first safety app for elderly people living alone. It has an SOS button that alerts family, medicine reminders with missed-dose alerts, four escalation levels, a daily routine heatmap, and a simulated home-sensor anomaly check. English and Tamil. Elders list, event log, CSV download and print view.">
+<style>
+:root{--bg:#f5f7f4;--card:#fff;--ink:#16241f;--mute:#5c6c66;--line:#dbe3df;--brand:#6d28d9;--on:#fff;--ok:#1b7f4b;--okbg:#e2f4ea;--warn:#8a5a00;--warnbg:#fff1d1;--crit:#b3261e;--critbg:#fde4e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1815;--card:#16241f;--ink:#e6f0ec;--mute:#9bb0a8;--line:#2a3d36;--brand:#b794ff;--on:#1e0b45;--ok:#6fdc9c;--okbg:#17382a;--warn:#f2c14e;--warnbg:#3b3012;--crit:#ff8a80;--critbg:#431c19;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1815;--card:#16241f;--ink:#e6f0ec;--mute:#9bb0a8;--line:#2a3d36;--brand:#b794ff;--on:#1e0b45;--ok:#6fdc9c;--okbg:#17382a;--warn:#f2c14e;--warnbg:#3b3012;--crit:#ff8a80;--critbg:#431c19;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Sans Tamil",Roboto,system-ui,sans-serif;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+h1{font-size:1.6rem;margin:0;letter-spacing:-.01em}
+.tag{color:var(--mute);margin:2px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{font-size:1.05rem;margin:0 0 12px}
+.priv{background:var(--okbg);color:var(--ok);border-radius:8px;padding:8px 12px;font-size:.9rem;margin-bottom:16px}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=number],input[type=tel],input[type=time],input[type=date]{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--brand);border-color:var(--brand);color:var(--on);font-weight:600}
+button.sel{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.lang button{padding:6px 10px}
+.elders{list-style:none;margin:0;padding:0}
+.elders li button{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;margin-bottom:8px}
+.chip{font-size:.82rem;font-weight:600;padding:2px 10px;border-radius:99px}
+.c-ok{background:var(--okbg);color:var(--ok)}.c-warn{background:var(--warnbg);color:var(--warn)}.c-crit{background:var(--critbg);color:var(--crit)}
+.val{font-weight:600;float:right}
+.meter{height:14px;border-radius:7px;background:var(--line);position:relative;margin:10px 0 4px;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--ok);width:0;transition:width .4s}
+.meter b{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.box{border-radius:10px;padding:14px;margin-top:12px}
+.box strong{font-size:1.15rem;display:block}
+.msg{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:8px;padding:10px 12px;margin-top:10px;white-space:pre-wrap;font-size:.92rem}
+.log{list-style:none;margin:0;padding:0;font-size:.92rem}
+.log li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.log time{color:var(--mute);min-width:62px}
+.note{font-size:.82rem;color:var(--mute)}
+.pulse{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--crit);margin-right:6px;animation:p 1s infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}.meter i{transition:none}}
+.sos{width:100%;min-height:96px;font-size:1.8rem;font-weight:800;letter-spacing:.04em;background:var(--crit);border-color:var(--crit);color:var(--on);border-radius:16px}
+.c-mute{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.lad{list-style:none;margin:0;padding:0}.lad li{padding:8px 12px;border-radius:8px;margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:.82rem;color:var(--mute)}.stat b{display:block;font-size:1.4rem;color:var(--ink)}
+.hm{display:grid;grid-template-columns:44px repeat(24,minmax(11px,1fr));gap:2px;min-width:420px;align-items:center}
+.hl,.hd{font-size:.7rem;color:var(--mute)}
+.hc{aspect-ratio:1;border-radius:3px;background:var(--line)}
+.l1,.l2,.l3,.l4{background:var(--brand)}.l1{opacity:.3}.l2{opacity:.55}.l3{opacity:.8}
+.lq{background:var(--critbg);outline:1px solid var(--crit);outline-offset:-1px}
+.lf{background:transparent;outline:1px dashed var(--line);outline-offset:-1px}
+.leg{font-size:.8rem;color:var(--mute);margin-top:8px}.leg .hc{display:inline-block;width:12px;vertical-align:middle}
+body{background:linear-gradient(160deg,#ffe0cc,#d6e8ff 50%,#d2f7e4) fixed;min-height:100vh}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:linear-gradient(160deg,#2a1233,#0f2342 55%,#0c3226) fixed}}
+:root[data-theme="dark"] body{background:linear-gradient(160deg,#2a1233,#0f2342 55%,#0c3226) fixed}
+.pg{display:block!important;scroll-margin-top:28px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}.bar b{font-size:1.2rem}
+.ban{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:1rem;text-align:left}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.tile{border:0;color:#fff;border-radius:18px;padding:18px 10px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:1rem;box-shadow:0 6px 16px rgba(0,0,0,.18);transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}.ti{font-size:2.2rem;line-height:1}
+.mh{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.mh span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-align:center;font-size:.75rem;color:var(--mute)}.mh i{display:block;font-style:normal;font-size:1.6rem}
+.em{font-size:2rem;padding:8px 12px}
+.vb{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.85rem}.vb span{min-width:42px;font-weight:600}.vb em{flex:1;height:14px;background:var(--line);border-radius:7px;overflow:hidden}.vb i{display:block;height:100%;background:var(--ok)}.vb i.bad{background:var(--crit)}
+.callg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.callb,.callb2{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:700;border-radius:16px;padding:16px 10px;background:linear-gradient(135deg,#047857,#059669)}.callb small{display:block;font-weight:400}
+.callb.amb{background:linear-gradient(135deg,#e11d48,#f43f5e)}.callb.c-mute{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.elm{font-size:1.25rem}.elh{font-size:1.5rem;font-weight:700;margin:0 0 12px}
+.eb{display:block;width:100%;min-height:110px;font-size:1.8rem;font-weight:800;border:0;border-radius:20px;margin-bottom:12px;color:#fff;text-decoration:none;text-align:center;padding:30px 10px}
+.sosb{background:linear-gradient(135deg,#e11d48,#f43f5e)}.okb2{background:linear-gradient(135deg,#15803d,#22c55e)}.callb2{background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+[hidden]{display:none!important}
+@media print{body{background:#fff;color:#000}.noprint{display:none!important}.card{border:1px solid #999;break-inside:avoid}}
+
+/* ===== HealHub V2 additions ===== */
+.role-switch{display:flex;align-items:center;gap:8px;color:#9aabb7;font-size:.75rem;white-space:nowrap}
+.role-switch select,.mood-by select,.vitals-entry select{font:inherit;color:#eaf4f5;background:#0b1a25;border:1px solid #304655;border-radius:9px;padding:9px;max-width:190px}
+.overview-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}.overview-head h2{margin:5px 0 0;font-size:1.35rem}
+.demo-tag{font-size:.63rem;letter-spacing:.12em;color:#8edfd2;border:1px solid rgba(97,214,196,.25);border-radius:99px;padding:6px 10px}
+.overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.overview-stat{padding:15px;border:1px solid rgba(117,151,168,.18);border-radius:13px;background:linear-gradient(145deg,#142b39,#102330)}.overview-stat b{display:block;font-size:1.5rem;color:#eaf4f5}.overview-stat span{font-size:.75rem;color:#91a8b4}
+.mood-by{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:12px 0}.mood-by label{margin:0}.mood-by button{padding:8px 12px}
+.prototype-note{border-top:1px solid rgba(117,151,168,.15);padding-top:12px;line-height:1.6}
+.vitals-entry{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vb small{color:#91a8b4;font-size:.7rem}
+.role-elder .tiles [data-g="elders"],.role-elder .tiles [data-g="sensor"],.role-elder .tiles [data-g="report"],.role-elder .tiles [data-g="log"],.role-elder .tiles [data-g="esc"]{display:none}
+.role-doctor .tiles [data-g="elder"],.role-doctor .tiles [data-g="sos"],.role-doctor .tiles [data-g="meds"],.role-doctor .tiles [data-g="sensor"],.role-doctor .tiles [data-g="elders"]{opacity:.45}
+@media(max-width:760px){.overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.role-switch{font-size:.68rem}.role-switch select{max-width:150px}}
+@media(max-width:420px){.role-switch{align-items:flex-start;flex-direction:column;gap:4px}.overview-stat{padding:11px}.vitals-entry{grid-template-columns:1fr}}
+/* ===== HealHub visual refresh ===== */
+:root{
+ --bg:#09131d;--card:#101f2c;--ink:#edf4f7;--mute:#9aabb7;--line:#243746;
+ --brand:#61d6c4;--on:#06221f;--ok:#67d6a5;--okbg:#12382f;
+ --warn:#f3c66b;--warnbg:#3a301c;--crit:#ff8585;--critbg:#401f27;
+ color-scheme:dark;
+}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{background:radial-gradient(ellipse at 80% 0%,rgba(39,108,112,.22),transparent 38%),linear-gradient(180deg,#09131d 0%,#0c1924 50%,#09131d 100%);color:var(--ink);font-family:Inter,"Segoe UI","Noto Sans Tamil",sans-serif;line-height:1.65}
+main{max-width:1160px;padding:34px 28px 90px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:4px 0 22px;border-bottom:1px solid rgba(151,178,190,.16);margin-bottom:0}
+.brand-lockup h1{display:flex;align-items:center;gap:12px;font-size:1.55rem;letter-spacing:-.055em;font-weight:750}
+.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#7ce2d1,#2a9e98);color:#06221f;font-size:1.3rem;box-shadow:0 8px 30px rgba(71,207,190,.16)}
+.brand-accent{color:#6cddca}
+.tag{font-size:.88rem;color:#91a5b2;margin:7px 0 0 54px}
+.header-tools{display:flex;align-items:center;gap:16px}
+.privacy-pill{font-size:.67rem;letter-spacing:.13em;color:#9ce7d9;border:1px solid rgba(97,214,196,.25);padding:8px 12px;border-radius:99px;white-space:nowrap}
+.live-dot{display:inline-block;width:7px;height:7px;background:#61d6a6;border-radius:50%;margin-right:8px;box-shadow:0 0 12px #61d6a6}
+.lang{display:flex;gap:5px}
+.lang button{font-size:.78rem;padding:7px 11px;border-radius:8px}
+button{border-radius:10px;border-color:#2b4050;background:#142635;color:#dce9ed;transition:background .2s,border-color .2s,transform .2s}
+button:hover{border-color:#61d6c4;background:#1a3442}
+button.main{background:#61d6c4;border-color:#61d6c4;color:#06221f}
+button.sel{border-color:#61d6c4;box-shadow:inset 0 0 0 1px #61d6c4;background:#183c43}
+.hero-intro{min-height:390px;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:38px;padding:64px 6px 58px;border-bottom:1px solid rgba(151,178,190,.16);margin-bottom:36px}
+.eyebrow{font-size:.68rem;letter-spacing:.2em;font-weight:750;color:#67d9c7}
+.hero-copy h2{font-size:clamp(2.4rem,5vw,4.2rem);line-height:1.06;letter-spacing:-.06em;margin:18px 0 18px;max-width:650px}
+.hero-copy h2 em{font-style:normal;color:#73d9c9}
+.hero-copy p{max-width:550px;color:#a9bac4;font-size:1rem;line-height:1.85}
+.hero-link{display:inline-flex;align-items:center;gap:16px;margin-top:18px;color:#78e0d0;text-decoration:none;font-weight:650;font-size:.9rem}
+.hero-link span{font-size:1.25rem}
+.hero-visual{height:300px;position:relative;display:grid;place-items:center}
+.orbit{position:absolute;border:1px solid rgba(97,214,196,.19);border-radius:50%;transform:rotate(-22deg)}
+.orbit-one{width:290px;height:190px}.orbit-two{width:230px;height:270px;transform:rotate(35deg);border-color:rgba(119,158,220,.18)}
+.hero-core{width:130px;height:130px;border-radius:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#183d49,#102633);border:1px solid rgba(110,226,210,.35);box-shadow:0 20px 70px rgba(0,0,0,.35),0 0 60px rgba(70,202,187,.12);z-index:1}
+.hero-core span{font-size:2.7rem;line-height:1;color:#78dfcf;font-weight:800}
+.hero-core small{font-size:.53rem;letter-spacing:.22em;text-align:center;color:#a4c7c6;margin-top:9px}
+.float-card{position:absolute;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 15px;background:rgba(17,34,47,.94);border:1px solid #2b4654;border-radius:13px;box-shadow:0 14px 35px rgba(0,0,0,.22);font-size:.76rem}
+.float-card b,.float-card small{display:block}.float-card b{font-size:.76rem}.float-card small{color:#91a6b3;font-size:.66rem;margin-top:2px}
+.float-top{top:28px;right:0}.float-bottom{bottom:25px;left:0}
+.float-icon,.float-check{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#1b3d43;color:#7ee1d0;font-size:1.1rem}
+.float-check{background:#183b31;color:#7de0ad}
+.section-guide{display:flex;align-items:center;gap:12px;margin:0 0 22px;color:#6d8796;font-size:.66rem;letter-spacing:.18em;font-weight:750}
+.guide-line{width:30px;height:1px;background:#61d6c4}
+.guide-current{margin-left:auto;color:#91aaaF;letter-spacing:.08em;font-weight:550}
+.pg{display:block!important;position:relative;margin:0 0 26px;padding:30px 32px;background:linear-gradient(145deg,rgba(18,35,49,.97),rgba(14,29,41,.97));border:1px solid rgba(117,151,168,.17);border-radius:18px;box-shadow:0 16px 45px rgba(0,0,0,.13);scroll-margin-top:24px}
+.pg[data-p="home"]{padding:25px 28px;background:transparent;border:0;box-shadow:none}
+h2{font-size:1.18rem;letter-spacing:-.02em;margin:0 0 18px}
+.elh{font-size:1.7rem;letter-spacing:-.04em}
+.priv{background:rgba(36,112,96,.17);border:1px solid rgba(97,214,164,.2);color:#9de2c7;border-radius:11px;padding:12px 16px;margin:0 0 26px;font-size:.86rem}
+.ban{border:1px solid rgba(97,214,196,.2);background:#102531;color:var(--ink);border-radius:12px;padding:16px 18px;margin-bottom:22px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{position:relative;min-height:105px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;text-align:left;padding:17px 18px;border:1px solid rgba(121,158,175,.19);border-radius:13px;background:linear-gradient(145deg,#152c3b,#102330);box-shadow:none;color:#e8f2f4}
+.tile:hover{transform:translateY(-3px);background:linear-gradient(145deg,#1b3a48,#132b39);border-color:rgba(97,214,196,.55)}
+.tile-index{font-size:.65rem;letter-spacing:.12em;color:#6ed8c8;font-weight:750}
+.tile-name{font-size:.94rem;font-weight:650}
+.tile-arrow{position:absolute;right:16px;bottom:15px;color:#83a2ae;font-size:1rem}
+.card{background:transparent;border:0;border-radius:0;padding:0;margin:0 0 16px}
+.pg.card{padding:30px 32px}
+.grid{gap:14px}
+input[type=text],input[type=number],input[type=tel],input[type=time],input[type=date]{background:#0b1a25;border-color:#304655;border-radius:9px;padding:12px;color:#edf4f7}
+label{color:#9aafbb;font-size:.8rem}
+.note{color:#8fa4b0;font-size:.8rem}
+.log li{border-bottom-color:rgba(132,164,180,.13);padding:11px 2px}
+.log time{color:#7b9aa8}
+.stats{gap:12px}
+.stat{background:#0d1d29;border:1px solid rgba(127,160,177,.16);border-radius:12px;padding:14px 10px;color:#91a8b4}
+.stat b{font-size:1.65rem;color:#eaf4f5}
+.chip{padding:4px 11px}
+.box{border-radius:12px;padding:16px}
+.msg{background:#0b1a25;border-color:#304655;border-left-color:#61d6c4}
+.meter{background:#263a48}
+.meter i{background:#61d6a5}
+.sos{border-radius:13px;min-height:82px;background:#b94c5a;border-color:#b94c5a;color:white}
+.eb{border-radius:13px;min-height:90px}
+.sosb{background:linear-gradient(120deg,#a83e53,#c85d68)}
+.okb2{background:linear-gradient(120deg,#147b65,#239b7e)}
+.callb2{background:linear-gradient(120deg,#235f91,#367eb0)}
+.callb,.callb2{border-radius:12px}
+.hm{gap:3px}
+.hc{border-radius:3px}
+.elder-list,.elders li button{border-radius:10px}
+#res{margin-top:-4px}
+#disc{margin-top:18px}
+body>main>p.note:last-child{padding:4px 5px;color:#78909c;text-align:center}
+a{color:#77d9ca}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #61d6c4;outline-offset:3px}
+@media(max-width:760px){
+ main{padding:20px 15px 60px}
+ .site-header{align-items:flex-start}.header-tools{align-items:flex-end;flex-direction:column;gap:9px}
+ .privacy-pill{font-size:.56rem;padding:6px 8px}
+ .hero-intro{grid-template-columns:1fr;gap:8px;padding:48px 4px 28px}
+ .hero-copy h2{font-size:2.7rem}
+ .hero-visual{height:235px;max-width:430px;width:100%;margin:0 auto}
+ .orbit-one{width:240px;height:155px}.orbit-two{width:190px;height:220px}
+ .float-top{right:0;top:10px}.float-bottom{left:0;bottom:8px}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .tile{min-height:92px;padding:13px}
+ .pg,.pg.card{padding:22px 18px;border-radius:14px}
+ .pg[data-p="home"]{padding:16px 0}
+ .grid{grid-template-columns:1fr 1fr}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .stat{padding:10px 5px;font-size:.7rem}.stat b{font-size:1.35rem}
+ .section-guide{font-size:.58rem}
+}
+@media(max-width:420px){
+ .brand-lockup h1{font-size:1.35rem}.brand-mark{width:36px;height:36px}
+ .tag{margin-left:48px;font-size:.75rem}
+ .privacy-pill{display:none}
+ .hero-copy h2{font-size:2.35rem}
+ .tiles{grid-template-columns:1fr 1fr}
+ .tile-name{font-size:.84rem}
+ .grid{grid-template-columns:1fr}
+ .callg{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button{transition:none}.tile:hover{transform:none}}
+@media print{
+ :root{--bg:#fff;--card:#fff;--ink:#111;--mute:#555;--line:#ccc;color-scheme:light}
+ body{background:#fff;color:#111}
+ main{max-width:none;padding:0}
+ .hero-intro,.section-guide,.noprint,.lang{display:none!important}
+ .pg,.pg.card{display:block!important;background:#fff;color:#111;box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+ .tile{color:#111;background:#fff;border:1px solid #aaa}
+}
+
+</style>
+</head>
+<body>
+<main>
+<header class="site-header">
+  <div class="brand-lockup">
+    <h1><span class="brand-mark">H</span><span>Heal<span class="brand-accent">Hub</span></span></h1>
+    <p class="tag" data-t="tag"></p>
+  </div>
+  <div class="header-tools">
+    <label class="role-switch">View as <select id="roleMode"><option value="caregiver">Family / Caregiver</option><option value="elder">Elder Mode</option><option value="doctor">Doctor view (demo)</option></select></label>
+    <span class="privacy-pill"><span class="live-dot"></span> PRIVACY-FIRST CARE</span>
+    <div class="lang noprint" role="group" aria-label="Language"><button id="bEn">English</button><button id="bTa">தமிழ்</button></div>
+  </div>
+</header>
+<section class="hero-intro">
+  <div class="hero-copy">
+    <span class="eyebrow">CONNECTED CARE · PEACE OF MIND</span>
+    <h2>Thoughtful care.<br><em>Even from a distance.</em></h2>
+    <p>A calm, simple space to support everyday wellbeing, stay connected and respond when an older loved one needs attention.</p>
+    <a class="hero-link" href="#home">Explore care dashboard <span>↓</span></a>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+    <div class="hero-core"><span>H</span><small>CARE<br>CONNECTED</small></div>
+    <div class="float-card float-top"><span class="float-icon">✳</span><span><b>Everyday wellbeing</b><small>Small signals matter</small></span></div>
+    <div class="float-card float-bottom"><span class="float-check">✓</span><span><b>Privacy by design</b><small>Care without cameras</small></span></div>
+  </div>
+</section>
+<div class="priv pg" data-p="home" data-t="priv"></div>
+<div class="section-guide noprint"><span class="guide-line"></span><span>YOUR CARE SPACE</span><span class="guide-current" id="pt">Overview</span></div>
+
+<section class="pg on" data-p="home">
+<div class="overview-head"><div><span class="eyebrow">CARE OVERVIEW</span><h2>Today at a glance</h2></div><span class="demo-tag">INTERACTIVE DEMO</span></div>
+<div class="overview-stats" id="overviewStats"></div>
+<button class="ban" id="hBan"></button>
+<div class="tiles" id="tiles"></div>
+</section>
+
+<section class="pg elm" data-p="elder">
+<p class="elh" id="elHi"></p>
+<button class="eb sosb" id="elSos" data-t="sos"></button>
+<button class="eb okb2" id="elOk" data-t="imok"></button>
+<div class="card" id="elMed"></div>
+<a class="eb callb2" id="elCall"></a>
+</section>
+
+<section class="pg card" data-p="mood">
+<h2><span data-t="p_mood"></span>: <span class="who"></span></h2>
+<p class="note" data-t="moodNote"></p>
+<div class="mood-by"><label for="moodBy">Recorded by</label><select id="moodBy"><option value="elder">Elder</option><option value="caregiver">Family / Caregiver</option></select><button id="moodVoice" type="button">🎙 Voice check-in</button></div>
+<div class="row" id="moodB"></div><div class="mh" id="moodH"></div>
+<p class="note" id="moodAvg"></p>
+</section>
+
+<section class="pg card" data-p="vitals">
+<h2><span data-t="p_vitals"></span>: <span class="who"></span></h2>
+<div class="row" id="vitT" style="margin-top:0"></div>
+<div class="grid vitals-entry" style="margin-top:10px"><div><label for="vv" id="vvL"></label><input type="number" id="vv" inputmode="decimal" placeholder="Enter measured value"></div><div id="vExtraWrap"><label for="vExtra" id="vExtraL">Diastolic (mmHg)</label><input type="number" id="vExtra" inputmode="decimal" placeholder="e.g. 80"></div><div id="sugarTypeWrap"><label for="sugarType">Reading type</label><select id="sugarType"><option value="Fasting">Fasting</option><option value="After meal">After meal</option><option value="Random">Random</option></select></div><div style="align-self:end"><button class="main" id="vAdd" data-t="addV"></button></div></div>
+<div id="vitC" style="margin-top:14px"></div><p class="note" id="vitN"></p><p class="note">Demo values are illustrative only. Enter readings measured using a suitable device; HealHub does not measure or diagnose.</p>
+</section>
+
+<section class="pg card" data-p="appts">
+<h2><span data-t="p_appts"></span>: <span class="who"></span></h2>
+<ul class="log" id="apL"></ul><p class="note" id="apE" data-t="apEmpty"></p>
+<div class="grid" style="margin-top:10px"><div><label for="ad" data-t="apDoc"></label><input type="text" id="ad"></div><div><label for="adt" data-t="apDate"></label><input type="date" id="adt"></div></div>
+<div class="row"><button id="apAdd" data-t="apAdd"></button></div>
+</section>
+
+<section class="pg card" data-p="call">
+<h2><span data-t="p_call"></span>: <span class="who"></span></h2>
+<div class="callg" id="callB"></div>
+<h2 style="margin-top:16px" data-t="qmH"></h2><p class="note" data-t="qmNote"></p>
+<div class="row" id="qmB" style="margin-top:0"></div>
+</section>
+
+<section class="pg card" data-p="report">
+<h2><span data-t="p_report"></span>: <span class="who"></span></h2>
+<div class="stats" id="rpS"></div><ul class="log" id="rpL"></ul>
+<div class="row noprint"><button id="rpP" data-t="print"></button></div>
+<p class="note" id="rpH" hidden data-t="printHint"></p>
+</section>
+
+<section class="pg card" data-p="elders">
+<h2 data-t="eldersH"></h2>
+<ul class="elders" id="elders"></ul>
+<div class="noprint">
+<div class="grid">
+<div><label for="nn" data-t="name"></label><input type="text" id="nn"></div>
+<div><label for="na" data-t="age"></label><input type="number" id="na" inputmode="numeric"></div>
+</div>
+<div class="grid" style="margin-top:10px"><div><label for="np" data-t="phone"></label><input type="tel" id="np" placeholder="+91 98xxxxxx"></div><div><label for="np2" data-t="phone2"></label><input type="tel" id="np2" placeholder="+91 98xxxxxx"></div></div>
+<div class="row"><button id="add" data-t="add"></button><button id="dl" data-t="dl"></button><button id="pr" data-t="print"></button></div>
+<p class="note" id="printHint" hidden data-t="printHint"></p>
+</div>
+</section>
+
+<section class="pg card noprint" data-p="sos">
+<h2><span data-t="sosH"></span>: <span id="who2"></span></h2>
+<p class="note" data-t="sosNote"></p>
+<button id="sos" class="sos" data-t="sos"></button>
+<div id="sosC" hidden class="box c-warn"><strong><span class="pulse"></span><span data-t="sosSend"></span> <b id="sosN"></b>s</strong><div class="row"><button id="sosX" data-t="cancel"></button></div></div>
+</section>
+
+<section class="pg card noprint" data-p="sensor">
+<h2><span data-t="simH"></span>: <span id="who"></span></h2>
+<p class="note" data-t="simNote"></p>
+<div class="row" id="scen" style="margin-top:0"></div>
+<div style="margin-top:14px">
+<label for="hr"><span data-t="time"></span><span class="val" id="hrV"></span></label>
+<input type="range" id="hr" min="0" max="23.5" step="0.5" value="8.5">
+<label for="idle" style="margin-top:10px"><span data-t="idle"></span><span class="val" id="idleV"></span></label>
+<input type="range" id="idle" min="0" max="300" step="5" value="10">
+<label for="bath" style="margin-top:10px"><span data-t="bath"></span><span class="val" id="bathV"></span></label>
+<input type="range" id="bath" min="0" max="90" step="1" value="3">
+<label for="kit" style="margin-top:10px"><span data-t="kit"></span><span class="val" id="kitV"></span></label>
+<input type="range" id="kit" min="0" max="6" step="1" value="1">
+</div>
+<div class="row"><button class="main" id="run" data-t="run"></button></div>
+</section>
+
+<section class="pg card noprint" id="res" hidden aria-live="polite" data-p="sensor">
+<h2 data-t="resH"></h2>
+<div><span data-t="score"></span>: <b id="sc"></b> <span class="note">(<span data-t="limit"></span> <span id="th"></span>)</span></div>
+<div class="meter"><i id="bar"></i><b id="thm"></b></div>
+<div class="box" id="verdict"></div>
+<div id="ask" hidden class="box c-warn">
+<strong><span class="pulse"></span><span data-t="ask"></span></strong>
+<div><span data-t="wait"></span> <b id="cd"></b>s <span class="note" data-t="demo"></span></div>
+<div class="row"><button class="main" id="okb" data-t="imok"></button></div>
+</div>
+<div id="fam" hidden><div class="msg" id="famMsg"></div></div>
+</section>
+
+<section class="pg card noprint" data-p="meds">
+<h2 data-t="medH"></h2><p class="note" data-t="medNote"></p>
+<ul class="log" id="meds"></ul><p class="note" id="medEmpty" data-t="medEmpty"></p>
+<div class="grid" style="margin-top:10px"><div><label for="mn" data-t="medName"></label><input type="text" id="mn"></div><div><label for="mdose">Dosage / instructions</label><input type="text" id="mdose" placeholder="As prescribed"></div><div><label for="mt" data-t="medTime"></label><input type="time" id="mt" value="08:00"></div></div>
+<div class="row"><button id="addMed" data-t="addMed"></button></div>
+</section>
+
+<section class="pg card noprint" aria-live="polite" data-p="esc">
+<h2 data-t="escH"></h2><p class="note" data-t="escNote"></p>
+<ol class="lad" id="lad"></ol>
+<div class="msg" id="ecMsg" hidden></div>
+<div class="row"><button class="main" id="ecAck" hidden data-t="ack"></button></div>
+</section>
+
+<section class="pg card" data-p="routine">
+<h2><span data-t="hmH"></span>: <span id="who3"></span></h2>
+<div class="stats" id="stats"></div>
+<div style="overflow-x:auto"><div class="hm" id="hm"></div></div>
+<div class="leg" id="hmLeg"></div>
+<p class="note" id="hmIns"></p>
+<p class="note" data-t="hmSim"></p>
+</section>
+
+<section class="pg card" data-p="log">
+<h2 data-t="logH"></h2>
+<ul class="log" id="log"></ul>
+<p class="note" id="empty" data-t="empty"></p>
+</section>
+<p class="note" data-t="disc"></p><p class="note prototype-note">Demo notice: role switching is a UI preview, not secure authentication. Alerts and sensor readings are simulated; no real SMS, WhatsApp, Bluetooth device or medical device is connected.</p>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var T={
+en:{tag:"Privacy-first safety for elders living alone",priv:"No camera. No audio recording. Only activity patterns from simple motion and door sensors.",eldersH:"Elders list",name:"Name",age:"Age",phone:"Family phone",add:"Add elder",dl:"Download list (CSV)",print:"Print",printHint:"To save as PDF, open the Export menu of this page and choose PDF.",simH:"Home sensors (simulation)",simNote:"Pick a scenario or move the sliders, like sensors reporting from the house.",time:"Time of day",idle:"Minutes since last movement",bath:"Minutes in bathroom",kit:"Kitchen visits today",run:"Run HealHub check",resH:"HealHub result",score:"Anomaly score",limit:"alert above",normal:"Routine looks normal",odd:"Unusual pattern detected",ask:"Are you okay? (voice check-in)",wait:"Waiting for reply:",demo:"(demo: 2 min shortened to 15 s)",imok:"I’m okay",logH:"Event log",empty:"No events yet.",disc:"Student prototype using simulated sensors. Not a medical device.",s1:"Normal morning",s2:"No kitchen by 10 AM",s3:"Long bathroom stay",s4:"No movement (possible fall)",ok:"Safe",chk:"Checking",alr:"Family alerted",r_idle:"no movement for {n} minutes",r_bath:"{n} minutes in the bathroom",r_kit:"no kitchen activity by {t}",famTxt:"HealHub alert\n{name} did not reply to the check-in.\nReason: {r}.\nTime: {t}. Please call or visit.",l_norm:"Routine normal for {name}",l_odd:"Unusual: {r} ({name}). Voice check-in sent",l_ok:"{name} replied: I’m okay",l_fam:"No reply from {name}. Family alert sent to {p}",l_add:"Added {name}",voice:"Are you okay?",sent:"Family alert sent to",min:"min",phNone:"no phone",csvH:"Name,Age,Family phone,Status",sosH:"Emergency SOS",sosNote:"Big button for the elder. Tap once and the family gets an alert.",sos:"SOS – I need help",sosSend:"Alert goes to family in",cancel:"Cancel",phone2:"Second contact (doctor / neighbour)",medH:"Medicine reminders",medNote:"Reminders are spoken aloud. If a dose is ignored, HealHub escalates level by level.",medEmpty:"No medicines added for this person.",medName:"Medicine name",medTime:"Time",addMed:"Add medicine",medP:"Upcoming",medD:"Reminding",medT:"Taken",medM:"Missed",remind:"Remind now",taken:"Taken",escH:"Escalation levels",escNote:"Demo: each level moves ahead every 8 seconds.",L1:"Voice reminder to the elder",L2:"Repeat reminder with alarm",L3:"Alert primary family contact",L4:"Alert second contact (doctor / neighbour)",ack:"Acknowledged – person is safe",vMed:"Time to take your medicine: {m}",vMed2:"Please take your medicine now: {m}",famMed:"HealHub alert\n{name} missed the dose: {m}.\nTime: {t}. Please call to check.",famSos:"HealHub SOS\n{name} pressed the SOS button.\nTime: {t}. Please call or visit now.",lv1:"Level 1: voice reminder for {name} ({m})",lv2:"Level 2: repeat reminder and alarm for {name}",lv3:"Level 3: family alerted at {p} for {name}",lv4:"Level 4: second contact alerted at {p} for {name}",l_taken:"{name} took {m}",l_late:"{name} acknowledged the missed dose: {m}",l_ack:"Family acknowledged the SOS from {name}",l_sos:"SOS pressed by {name}",l_med:"Medicine added for {name}: {m}",hmH:"Daily routine heatmap",hmSim:"Heatmap uses simulated sensor data.",today:"Today",less:"Less",more:"More",quiet:"Unusually quiet",stT:"Medicines taken",stM:"Missed doses",stS:"SOS alerts",peak:"Most active around {t}.",dips:"Quiet mornings in the last 6 days: {n}.",back:"← Home",monH:"Monitoring",change:"Change person",p_elder:"Elder mode",p_sos:"SOS",p_meds:"Medicines",p_routine:"Routine heatmap",p_esc:"Escalation",p_mood:"Mood check-in",p_vitals:"Health vitals",p_appts:"Appointments",p_call:"Quick call",p_report:"Weekly report",p_sensor:"Home sensors",p_elders:"Elders list",p_log:"Event log",moodNote:"How is the elder feeling today? Tap one.",moodNone:"No mood entries yet.",moodAvg:"Average mood this week: {e}",moodLow:"Feeling low for two check-ins in a row. A call may help.",l_mood:"{name} mood check-in: {e}",vS:"Blood sugar",vB:"Blood pressure (top number)",vW:"Weight",addV:"Add reading",vHigh:"Latest reading is outside the usual range. Please tell the doctor.",l_vit:"{name}: {k} reading {v} added",apDoc:"Doctor / purpose",apDate:"Date",apAdd:"Add appointment",apEmpty:"No appointments yet.",apPast:"Past",apToday:"Today",apSoon:"Soon",apUp:"Upcoming",l_appt:"Appointment for {name}: {n} on {d}",cFam:"Family",cDoc:"Doctor / neighbour",cAmb:"Ambulance",qmH:"Quick messages",qmNote:"Tap to speak a message aloud on the elder's device.",qm1:"Please take your medicine.",qm2:"Are you okay? Please reply.",qm3:"I am coming to see you.",l_qm:"Message to {name}: {m}",rpMeds:"Medicines taken",rpMood:"Mood",rpVit:"Latest: sugar {s}, BP {b}, weight {w} kg",rpNext:"Next appointment",elHi:"Hello {name}",elDone:"All medicines taken. Well done!",elThanks:"Thank you, family will know you are fine.",l_okay:"{name} tapped: I'm okay",moodByElder:"Elder",moodByCare:"Caregiver",roleCare:"Family / Caregiver",roleElder:"Elder Mode",roleDoctor:"Doctor view",sugarType:"Reading type",dia:"Diastolic (mmHg)",dose:"Dosage / instructions",bpPair:"BP: {s}/{d} mmHg",recordedBy:"Recorded by {who}",voiceUnavailable:"Voice input is not supported in this browser."},
+ta:{tag:"தனியாக வாழும் முதியோருக்கான தனியுரிமை பாதுகாப்பு",priv:"கேமரா இல்லை. ஒலிப்பதிவு இல்லை. எளிய அசைவு மற்றும் கதவு உணரிகளின் செயல்பாட்டு முறை மட்டுமே.",eldersH:"முதியோர் பட்டியல்",name:"பெயர்",age:"வயது",phone:"குடும்ப தொலைபேசி எண்",add:"முதியவரைச் சேர்",dl:"பட்டியலைப் பதிவிறக்கு (CSV)",print:"அச்சிடு",printHint:"PDF ஆகச் சேமிக்க, இந்தப் பக்கத்தின் Export மெனுவில் PDF தேர்வு செய்யவும்.",simH:"வீட்டு உணரிகள் (சிமுலேஷன்)",simNote:"ஒரு சூழலைத் தேர்வு செய்யவும் அல்லது ஸ்லைடர்களை நகர்த்தவும். வீட்டிலிருந்து உணரிகள் தகவல் அனுப்புவது போல.",time:"நேரம்",idle:"கடைசி அசைவிலிருந்து நிமிடங்கள்",bath:"குளியலறையில் நிமிடங்கள்",kit:"இன்று சமையலறை வருகைகள்",run:"HealHub சோதனை",resH:"HealHub முடிவு",score:"முரண்பாட்டு மதிப்பெண்",limit:"எச்சரிக்கை எல்லை",normal:"வழக்கம் இயல்பாக உள்ளது",odd:"வழக்கத்துக்கு மாறான முறை கண்டறியப்பட்டது",ask:"நீங்கள் நலமா? (குரல் கேள்வி)",wait:"பதிலுக்காகக் காத்திருக்கிறது:",demo:"(டெமோ: 2 நிமிடம் 15 விநாடியாகக் குறைப்பு)",imok:"நான் நலம்",logH:"நிகழ்வு பதிவு",empty:"இன்னும் நிகழ்வுகள் இல்லை.",disc:"மாணவர் முன்மாதிரி. உணரிகள் சிமுலேஷன் மட்டுமே. மருத்துவ சாதனம் அல்ல.",s1:"இயல்பான காலை",s2:"10 மணி வரை சமையலறை இல்லை",s3:"குளியலறையில் நீண்ட நேரம்",s4:"அசைவே இல்லை (விழுந்திருக்கலாம்)",ok:"பாதுகாப்பு",chk:"சரிபார்ப்பு",alr:"குடும்பத்துக்கு எச்சரிக்கை",r_idle:"{n} நிமிடங்களாக அசைவு இல்லை",r_bath:"குளியலறையில் {n} நிமிடங்கள்",r_kit:"{t} வரை சமையலறை செயல்பாடு இல்லை",famTxt:"HealHub எச்சரிக்கை\n{name} அவர்கள் நலம் விசாரிப்புக்குப் பதிலளிக்கவில்லை.\nகாரணம்: {r}.\nநேரம்: {t}. தயவுசெய்து அழைக்கவும் அல்லது சென்று பார்க்கவும்.",l_norm:"{name}: வழக்கம் இயல்பு",l_odd:"மாற்றம்: {r} ({name}). குரல் விசாரிப்பு அனுப்பப்பட்டது",l_ok:"{name} பதிலளித்தார்: நான் நலம்",l_fam:"{name} பதிலளிக்கவில்லை. {p} எண்ணுக்கு எச்சரிக்கை அனுப்பப்பட்டது",l_add:"{name} சேர்க்கப்பட்டார்",voice:"நீங்கள் நலமா?",sent:"எச்சரிக்கை அனுப்பப்பட்டது:",min:"நிமி",phNone:"எண் இல்லை",csvH:"பெயர்,வயது,குடும்ப எண்,நிலை",sosH:"அவசர SOS",sosNote:"முதியவருக்கான பெரிய பொத்தான். ஒருமுறை தொட்டால் குடும்பத்துக்கு எச்சரிக்கை செல்லும்.",sos:"SOS – உதவி வேண்டும்",sosSend:"குடும்பத்துக்கு எச்சரிக்கை செல்ல:",cancel:"ரத்து செய்",phone2:"இரண்டாவது தொடர்பு (மருத்துவர் / அண்டை வீட்டார்)",medH:"மருந்து நினைவூட்டல்",medNote:"நினைவூட்டல் குரலில் வரும். மருந்து எடுக்கவில்லை என்றால் HealHub படிப்படியாக எச்சரிக்கை நிலையை உயர்த்தும்.",medEmpty:"இவருக்கு மருந்துகள் சேர்க்கப்படவில்லை.",medName:"மருந்தின் பெயர்",medTime:"நேரம்",addMed:"மருந்தைச் சேர்",medP:"வரவிருக்கிறது",medD:"நினைவூட்டுகிறது",medT:"எடுத்தார்",medM:"தவறவிட்டார்",remind:"இப்போது நினைவூட்டு",taken:"எடுத்தார்",escH:"எச்சரிக்கை நிலைகள்",escNote:"டெமோ: ஒவ்வொரு நிலையும் 8 விநாடிகளுக்கு ஒருமுறை உயரும்.",L1:"முதியவருக்குக் குரல் நினைவூட்டல்",L2:"அலாரத்துடன் மீண்டும் நினைவூட்டல்",L3:"முதன்மை குடும்ப உறுப்பினருக்கு எச்சரிக்கை",L4:"இரண்டாவது தொடர்புக்கு எச்சரிக்கை (மருத்துவர் / அண்டை வீட்டார்)",ack:"பெற்றுக்கொண்டேன் – அவர் பாதுகாப்பாக உள்ளார்",vMed:"மருந்து எடுக்கும் நேரம்: {m}",vMed2:"தயவுசெய்து இப்போது மருந்து எடுத்துக்கொள்ளுங்கள்: {m}",famMed:"HealHub எச்சரிக்கை\n{name} அவர்கள் மருந்தைத் தவறவிட்டார்: {m}.\nநேரம்: {t}. தயவுசெய்து அழைத்து விசாரிக்கவும்.",famSos:"HealHub SOS\n{name} அவர்கள் SOS பொத்தானை அழுத்தினார்.\nநேரம்: {t}. உடனே அழைக்கவும் அல்லது சென்று பார்க்கவும்.",lv1:"நிலை 1: {name} அவர்களுக்குக் குரல் நினைவூட்டல் ({m})",lv2:"நிலை 2: {name} அவர்களுக்கு அலாரத்துடன் மீண்டும் நினைவூட்டல்",lv3:"நிலை 3: {name} தொடர்பாக {p} எண்ணுக்குக் குடும்ப எச்சரிக்கை",lv4:"நிலை 4: {name} தொடர்பாக {p} எண்ணுக்கு இரண்டாவது தொடர்பு எச்சரிக்கை",l_taken:"{name} மருந்து எடுத்தார்: {m}",l_late:"{name} தவறிய மருந்தை ஏற்றுக்கொண்டார்: {m}",l_ack:"{name} அனுப்பிய SOS-ஐக் குடும்பம் பெற்றுக்கொண்டது",l_sos:"{name} SOS அழுத்தினார்",l_med:"{name} அவர்களுக்கு மருந்து சேர்க்கப்பட்டது: {m}",hmH:"தினசரி வழக்க ஹீட்மேப்",hmSim:"ஹீட்மேப் சிமுலேஷன் உணரி தரவைப் பயன்படுத்துகிறது.",today:"இன்று",less:"குறைவு",more:"அதிகம்",quiet:"வழக்கத்தைவிட அமைதி",stT:"எடுத்த மருந்துகள்",stM:"தவறிய மருந்துகள்",stS:"SOS எச்சரிக்கைகள்",peak:"அதிக செயல்பாடு: சுமார் {t}.",dips:"கடந்த 6 நாட்களில் அமைதியான காலைகள்: {n}.",back:"← முகப்பு",monH:"கண்காணிப்பு",change:"நபரை மாற்று",p_elder:"முதியோர் முறை",p_sos:"SOS",p_meds:"மருந்துகள்",p_routine:"வழக்க ஹீட்மேப்",p_esc:"எச்சரிக்கை நிலைகள்",p_mood:"மனநிலை பதிவு",p_vitals:"உடல்நல அளவீடுகள்",p_appts:"மருத்துவ நேரங்கள்",p_call:"விரைவு அழைப்பு",p_report:"வாராந்திர அறிக்கை",p_sensor:"வீட்டு உணரிகள்",p_elders:"முதியோர் பட்டியல்",p_log:"நிகழ்வு பதிவு",moodNote:"இன்று முதியவர் எப்படி உணர்கிறார்? ஒன்றைத் தொடவும்.",moodNone:"இன்னும் மனநிலை பதிவுகள் இல்லை.",moodAvg:"இந்த வாரச் சராசரி மனநிலை: {e}",moodLow:"தொடர்ந்து இரண்டு முறை சோர்வாக உள்ளார். ஒரு அழைப்பு உதவலாம்.",l_mood:"{name} மனநிலை பதிவு: {e}",vS:"இரத்தச் சர்க்கரை",vB:"இரத்த அழுத்தம் (மேல் எண்)",vW:"எடை",addV:"அளவைச் சேர்",vHigh:"சமீபத்திய அளவு வழக்கமான வரம்புக்கு வெளியே உள்ளது. மருத்துவரிடம் தெரிவிக்கவும்.",l_vit:"{name}: {k} அளவு {v} சேர்க்கப்பட்டது",apDoc:"மருத்துவர் / காரணம்",apDate:"தேதி",apAdd:"நேரத்தைச் சேர்",apEmpty:"இன்னும் மருத்துவ நேரங்கள் இல்லை.",apPast:"முடிந்தது",apToday:"இன்று",apSoon:"விரைவில்",apUp:"வரவிருக்கிறது",l_appt:"{name} அவர்களுக்கு மருத்துவ நேரம்: {n}, {d}",cFam:"குடும்பம்",cDoc:"மருத்துவர் / அண்டை வீட்டார்",cAmb:"ஆம்புலன்ஸ்",qmH:"விரைவு செய்திகள்",qmNote:"தொட்டால் முதியவரின் சாதனத்தில் செய்தி குரலில் ஒலிக்கும்.",qm1:"தயவுசெய்து மருந்து எடுத்துக்கொள்ளுங்கள்.",qm2:"நலமா? பதில் சொல்லுங்கள்.",qm3:"நான் உங்களைப் பார்க்க வருகிறேன்.",l_qm:"{name} அவர்களுக்குச் செய்தி: {m}",rpMeds:"எடுத்த மருந்துகள்",rpMood:"மனநிலை",rpVit:"சமீபத்தியது: சர்க்கரை {s}, அழுத்தம் {b}, எடை {w} கிலோ",rpNext:"அடுத்த மருத்துவ நேரம்",elHi:"வணக்கம் {name}",elDone:"எல்லா மருந்தும் எடுத்தாயிற்று. நன்று!",elThanks:"நன்றி, நீங்கள் நலம் என்று குடும்பத்துக்குத் தெரியும்.",l_okay:"{name} தொட்டார்: நான் நலம்",moodByElder:"முதியவர்",moodByCare:"குடும்ப பராமரிப்பாளர்",roleCare:"குடும்பம் / பராமரிப்பாளர்",roleElder:"முதியோர் முறை",roleDoctor:"மருத்துவர் பார்வை",sugarType:"அளவீட்டு வகை",dia:"கீழ் அழுத்தம் (mmHg)",dose:"அளவு / வழிமுறை",bpPair:"BP: {s}/{d} mmHg",recordedBy:"பதிவு செய்தவர்: {who}",voiceUnavailable:"இந்த உலாவியில் குரல் உள்ளீடு ஆதரிக்கப்படவில்லை."}
+};
+var lang="en",sel=0,timer=null,pending=null;
+var elders=[{name:"Lakshmi",age:74,phone:"+91 90000 11111",phone2:"+91 90000 44444",st:"ok",meds:[{n:"BP tablet",tm:"08:00",st:"pending"},{n:"Sugar tablet",tm:"20:00",st:"pending"}]},{name:"Raman",age:78,phone:"+91 90000 22222",phone2:"+91 90000 55555",st:"ok",meds:[{n:"Heart tablet",tm:"09:00",st:"pending"}]},{name:"Kamala",age:70,phone:"+91 90000 33333",phone2:"",st:"ok",meds:[]}];
+var events=[];
+// Keep demo changes in this browser so a refresh does not immediately reset the walkthrough.
+try{var saved=JSON.parse(localStorage.getItem("healhub-v2-state")||"null");if(saved&&Array.isArray(saved.elders)&&saved.elders.length){elders=saved.elders;events=Array.isArray(saved.events)?saved.events:[]}}catch(e){}
+function saveState(){try{localStorage.setItem("healhub-v2-state",JSON.stringify({elders:elders,events:events}))}catch(e){}}
+function t(k,v){var s=(T[lang][k]!==undefined?T[lang][k]:T.en[k])||k;if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(h){var H=Math.floor(h),M=(h-H)*60;return (H<10?"0":"")+H+":"+(M?"30":"00")}
+function now(){var d=new Date();return (d.getHours()<10?"0":"")+d.getHours()+":"+(d.getMinutes()<10?"0":"")+d.getMinutes()}
+
+/* ---------- Isolation Forest (trained on simulated normal routines) ---------- */
+function rnd(a,b){return a+Math.random()*(b-a)}
+function expo(m){return -Math.log(1-Math.random())*m}
+function expKit(h){return h<10?0:h<14?1:h<18?2:3}
+function feat(h,idle,bath,k){var awake=h>=6&&h<22;return[awake?idle:Math.min(idle,40),bath,Math.max(0,expKit(h)-k)]}
+function sampleNormal(){var h=rnd(0,24),awake=h>=6&&h<22,idle=awake?expo(12):rnd(0,420),bath=expo(4),e=expKit(h);
+ var k=Math.random()<.95?e+(Math.random()<.5?1:0):Math.max(0,e-1);return feat(h,idle,bath,k)}
+function C(n){return n<=1?0:2*(Math.log(n-1)+0.5772156649)-2*(n-1)/n}
+function tree(d,dep){var n=d.length;if(dep>=8||n<=1)return{s:n};
+ var q=Math.floor(Math.random()*3),lo=Infinity,hi=-Infinity;
+ d.forEach(function(r){if(r[q]<lo)lo=r[q];if(r[q]>hi)hi=r[q]});
+ if(lo===hi)return{s:n};var p=rnd(lo,hi);
+ return{q:q,p:p,l:tree(d.filter(function(r){return r[q]<p}),dep+1),r:tree(d.filter(function(r){return r[q]>=p}),dep+1)}}
+function plen(x,n,dep){if(n.s!==undefined)return dep+C(n.s);return plen(x,x[n.q]<n.p?n.l:n.r,dep+1)}
+var PSI=256,forest=[];
+for(var i=0;i<100;i++){var d=[];for(var j=0;j<PSI;j++)d.push(sampleNormal());forest.push(tree(d,0))}
+function score(h,idle,bath,k){var x=feat(h,idle,bath,k),e=0;forest.forEach(function(tr){e+=plen(x,tr,0)});e/=forest.length;return Math.pow(2,-e/C(PSI))}
+var LIMIT=0.55;
+
+/* ---------- UI ---------- */
+var SC=[{h:8.5,idle:10,bath:3,kit:1},{h:10.5,idle:80,bath:2,kit:0},{h:9,idle:5,bath:50,kit:1},{h:14,idle:240,bath:0,kit:2}];
+function applyLang(){
+  document.documentElement.lang=lang==="ta"?"ta":"en";
+  document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t(e.getAttribute("data-t"))});
+  $("bEn").className=lang==="en"?"sel":"";$("bTa").className=lang==="ta"?"sel":"";
+  $("scen").innerHTML=SC.map(function(s,i){return'<button data-s="'+i+'">'+t("s"+(i+1))+"</button>"}).join("");
+  $("scen").querySelectorAll("button").forEach(function(b){b.onclick=function(){var s=SC[+b.getAttribute("data-s")];$("hr").value=s.h;$("idle").value=s.idle;$("bath").value=s.bath;$("kit").value=s.kit;sliders()}});
+  $("th").textContent=LIMIT;
+  renderElders();renderLog();sliders();
+}
+function sliders(){$("hrV").textContent=fmt(+$("hr").value);$("idleV").textContent=$("idle").value+" "+t("min");$("bathV").textContent=$("bath").value+" "+t("min");$("kitV").textContent=$("kit").value}
+function renderElders(){
+  var L={ok:["c-ok","ok"],chk:["c-warn","chk"],alr:["c-crit","alr"]};
+  $("elders").innerHTML=elders.map(function(e,i){var c=L[e.st];return'<li><button data-i="'+i+'" class="'+(i===sel?"sel":"")+'"><span>'+esc(e.name)+", "+esc(e.age)+'</span><span class="chip '+c[0]+'">'+t(c[1])+"</span></button></li>"}).join("");
+  $("elders").querySelectorAll("button").forEach(function(b){b.onclick=function(){sel=+b.getAttribute("data-i");renderElders();go("home")}});
+  $("who").textContent=elders[sel].name;$("who2").textContent=elders[sel].name;$("who3").textContent=elders[sel].name;renderAll();
+}
+function addLog(msg){events.unshift({t:now(),m:msg});events=events.slice(0,40);saveState();renderLog();renderOverview()}
+function renderLog(){$("empty").hidden=events.length>0;$("log").innerHTML=events.map(function(e){return"<li><time>"+e.t+"</time><span>"+esc(e.m)+"</span></li>"}).join("")}
+function speak(x){try{var u=new SpeechSynthesisUtterance(x||t("voice"));u.lang=lang==="ta"?"ta-IN":"en-IN";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function stop(){if(timer){clearInterval(timer);timer=null}}
+function reason(h,idle,bath,k){
+  var f=feat(h,idle,bath,k);
+  if(f[2]>0&&idle>=60)return t("r_kit",{t:fmt(h)});
+  if(bath>=Math.max(30,idle/3)&&bath>=30)return t("r_bath",{n:bath});
+  if(idle>=60)return t("r_idle",{n:idle});
+  if(f[2]>0)return t("r_kit",{t:fmt(h)});
+  return t("r_idle",{n:idle});
+}
+function run(){
+  stop();var e=elders[sel];
+  var h=+$("hr").value,idle=+$("idle").value,bath=+$("bath").value,k=+$("kit").value;
+  var s=score(h,idle,bath,k),odd=s>LIMIT;
+  $("res").hidden=false;$("ask").hidden=true;$("fam").hidden=true;
+  $("sc").textContent=s.toFixed(2);
+  $("bar").style.width=Math.min(100,s*100)+"%";$("bar").style.background=odd?"var(--crit)":"var(--ok)";
+  $("thm").style.left=(LIMIT*100)+"%";
+  var v=$("verdict");v.className="box "+(odd?"c-warn":"c-ok");
+  v.innerHTML="<strong>"+t(odd?"odd":"normal")+"</strong>";
+  if(!odd){e.st="ok";addLog(t("l_norm",{name:e.name}));renderElders();return}
+  var r=reason(h,idle,bath,k);v.innerHTML+="<div>"+esc(r)+"</div>";
+  e.st="chk";renderElders();addLog(t("l_odd",{r:r,name:e.name}));
+  pending={e:e,r:r};$("ask").hidden=false;speak();
+  var n=15;$("cd").textContent=n;
+  timer=setInterval(function(){n--;$("cd").textContent=n;if(n<=0){stop();escalate()}},1000);
+}
+function escalate(){
+  var p=pending;if(!p)return;pending=null;
+  p.e.st="alr";renderElders();$("ask").hidden=true;
+  $("fam").hidden=false;$("famMsg").textContent=t("famTxt",{name:p.e.name,r:p.r,t:now()});
+  addLog(t("l_fam",{name:p.e.name,p:p.e.phone||t("phNone")}));
+}
+$("okb").onclick=function(){stop();var p=pending;if(!p)return;pending=null;p.e.st="ok";renderElders();$("ask").hidden=true;
+  var v=$("verdict");v.className="box c-ok";v.innerHTML="<strong>"+esc(t("l_ok",{name:p.e.name}))+"</strong>";addLog(t("l_ok",{name:p.e.name}))};
+$("run").onclick=run;
+["hr","idle","bath","kit"].forEach(function(i){$(i).oninput=sliders});
+$("add").onclick=function(){var n=$("nn").value.trim();if(!n)return;elders.push({name:n,age:$("na").value||"-",phone:$("np").value.trim(),phone2:$("np2").value.trim(),meds:[],st:"ok"});sel=elders.length-1;addLog(t("l_add",{name:n}));$("nn").value="";$("na").value="";$("np").value="";$("np2").value="";renderElders()};
+$("bEn").onclick=function(){lang="en";applyLang()};$("bTa").onclick=function(){lang="ta";applyLang()};
+$("pr").onclick=function(){try{window.print()}catch(e){}$("printHint").hidden=false};
+$("dl").onclick=async function(){
+  var q=function(s){return'"'+String(s).replace(/"/g,'""')+'"'};
+  var rows=[t("csvH")].concat(elders.map(function(e){return [e.name,e.age,e.phone,t({ok:"ok",chk:"chk",alr:"alr"}[e.st])].map(q).join(",")}));
+  rows.push("");rows.push("Time,Event");events.slice().reverse().forEach(function(x){rows.push([x.t,x.m].map(q).join(","))});
+  var blob=new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv"});
+  try{var dls=await claude.use("downloads");if(dls){await dls.save({filename:"healhub-list.csv",data:blob});return}}catch(e){}
+  $("printHint").hidden=false;
+};
+/* ---------- SOS, medicines, escalation, heatmap ---------- */
+var ec=null,sosT=null;
+function ladder(){var l=ec?ec.lvl:0;
+ $("lad").innerHTML=[1,2,3,4].map(function(i){var c=ec&&ec.k==="sos"&&i<3?"c-mute":i<l?"c-ok":i===l?(i>=3?"c-crit":"c-warn"):"c-mute";
+  return'<li class="'+c+'"><b>L'+i+'</b> '+esc(t("L"+i))+(i===l?" ●":"")+"</li>"}).join("")}
+function ecStop(){if(ec&&ec.tm)clearInterval(ec.tm);ec=null;$("ecAck").hidden=true;$("ecMsg").hidden=true;ladder()}
+function step(l){var e=ec.e,m=ec.med;ec.lvl=l;
+ if(l<3){speak(t(l===1?"vMed":"vMed2",{m:ec.w}));e.st="chk"}
+ else{e.st="alr";if(m)m.st="missed";$("ecMsg").hidden=false;$("ecMsg").textContent=t(ec.k==="sos"?"famSos":"famMed",{name:e.name,m:ec.w,t:now()})}
+ addLog(t("lv"+l,{name:e.name,m:ec.w,p:(l===4?e.phone2:e.phone)||t("phNone")}));
+ ladder();renderElders()}
+function ecGo(e,w,lvl,k,med){ecStop();ec={e:e,w:w,k:k,med:med||null,lvl:0,n:0};if(med)med.st="due";$("ecAck").hidden=false;
+ ec.tm=setInterval(function(){ec.n++;if(ec.n%8===0&&ec.lvl<4)step(ec.lvl+1)},1000);step(lvl);if(pg!=="elder")go("esc")}
+function markTaken(e,x){x.st="taken";addLog(t("l_taken",{name:e.name,m:x.n}));if(ec&&ec.med===x){e.st="ok";ecStop()}renderElders()}
+$("ecAck").onclick=function(){if(!ec)return;var e=ec.e;if(ec.med)ec.med.st="taken";e.st="ok";addLog(t(ec.k==="sos"?"l_ack":"l_late",{name:e.name,m:ec.w}));ecStop();renderElders()};
+function sosCancel(){if(sosT)clearInterval(sosT);sosT=null;$("sosC").hidden=true}
+$("sos").onclick=function(){if(sosT)return;var n=5,e=elders[sel];$("sosC").hidden=false;$("sosN").textContent=n;
+ sosT=setInterval(function(){n--;$("sosN").textContent=n;if(n<=0){sosCancel();e.sos=(e.sos||0)+1;addLog(t("l_sos",{name:e.name}));ecGo(e,"",3,"sos")}},1000)};
+$("sosX").onclick=sosCancel;
+function renderMeds(){var e=elders[sel],m=e.meds||[],L={pending:["c-mute","medP"],due:["c-warn","medD"],taken:["c-ok","medT"],missed:["c-crit","medM"]};
+ $("medEmpty").hidden=m.length>0;
+ $("meds").innerHTML=m.map(function(x,i){var c=L[x.st];return'<li style="align-items:center;flex-wrap:wrap"><time>'+esc(x.tm)+'</time><span style="flex:1">'+esc(x.n)+(x.dose?' · '+esc(x.dose):'')+'</span><span class="chip '+c[0]+'">'+t(c[1])+'</span><button data-r="'+i+'">'+t("remind")+'</button><button data-k="'+i+'">'+t("taken")+"</button></li>"}).join("");
+ $("meds").querySelectorAll("button").forEach(function(b){b.onclick=function(){var r=b.getAttribute("data-r");if(r!==null)ecGo(e,m[+r].n,1,"med",m[+r]);else markTaken(e,m[+b.getAttribute("data-k")])}})}
+$("addMed").onclick=function(){var n=$("mn").value.trim();if(!n)return;var e=elders[sel];e.meds.push({n:n,dose:$("mdose").value.trim(),tm:$("mt").value||"08:00",st:"pending"});e.meds.sort(function(a,b){return a.tm<b.tm?-1:1});$("mn").value="";$("mdose").value="";addLog(t("l_med",{name:e.name,m:n}));renderMeds()};
+setInterval(function(){var n=now();elders.forEach(function(e){e.meds.forEach(function(x){if(x.st==="pending"&&x.tm===n&&!ec)ecGo(e,x.n,1,"med",x)})})},15000);
+function renderStats(){var e=elders[sel],m=e.meds||[],n=function(s){return m.filter(function(x){return x.st===s}).length};
+ $("stats").innerHTML=[[n("taken"),"stT"],[n("missed"),"stM"],[e.sos||0,"stS"]].map(function(a){return'<div class="stat"><b>'+a[0]+"</b>"+esc(t(a[1]))+"</div>"}).join("")}
+function hs(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function prng(a){return function(){a=(a*1664525+1013904223)>>>0;return a/4294967296}}
+function heatData(e){var nh=new Date().getHours(),days=[];
+ for(var d=6;d>=0;d--){var r=prng(hs(e.name+d)),row=[],dip=d>0&&r()<.25;
+  for(var h=0;h<24;h++){var v;
+   if(h<6||h>=22)v=r()<.12?1:0;
+   else v=Math.max(1,Math.min(4,((h>6&&h<10)||(h>11&&h<15)||(h>17&&h<21)?3:2)+Math.round(r()*2-1)+(r()<.1?1:0)));
+   if(dip&&h>=7&&h<=10)v=0;
+   if(d===0&&h>nh)v=-1;
+   row.push(v)}
+  days.push(row)}
+ return days}
+function renderHeat(){var e=elders[sel],D=heatData(e),h,html="<span></span>",loc=lang==="ta"?"ta-IN":"en-IN";
+ for(h=0;h<24;h++)html+='<span class="hl">'+(h%6===0?h:"")+"</span>";
+ D.forEach(function(row,i){var d=6-i,lab=d===0?t("today"):new Date(Date.now()-d*864e5).toLocaleDateString(loc,{weekday:"short"});
+  html+='<span class="hd">'+esc(lab)+"</span>";
+  row.forEach(function(v,hh){var q=v===0&&hh>=6&&hh<22,c=v<0?"lf":q?"lq":"l"+v;html+='<i class="hc '+c+'" title="'+esc(lab)+" "+fmt(hh)+(q?" – "+esc(t("quiet")):"")+'"></i>'})});
+ $("hm").innerHTML=html;
+ $("hmLeg").innerHTML=esc(t("less"))+' <i class="hc l1"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i> '+esc(t("more"))+' &nbsp;·&nbsp; <i class="hc lq"></i> '+esc(t("quiet"));
+ var sum=[],pk=0,dp=0;for(h=0;h<24;h++){sum[h]=0;D.forEach(function(r){if(r[h]>0)sum[h]+=r[h]})}
+ for(h=1;h<24;h++)if(sum[h]>sum[pk])pk=h;
+ D.forEach(function(r){if(r.slice(7,11).some(function(v){return v===0}))dp++});
+ $("hmIns").textContent=t("peak",{t:fmt(pk)})+" "+t("dips",{n:dp})}
+
+var pg="home",EM=["😢","😟","😐","🙂","😀"],VM={sug:["vS","mg/dL",70,180,250],bp:["vB","mmHg",90,140,200],wt:["vW","kg",0,999,100]},vm="sug";
+var TL=[["elder","01"],["sos","02"],["meds","03"],["routine","04"],["esc","05"],["mood","06"],["vitals","07"],["appts","08"],["call","09"],["report","10"],["sensor","11"],["elders","12"],["log","13"]];
+function go(p){if(!TL.some(function(x){return x[0]===p}))p="home";pg=p;$("pt").textContent=p==="home"?"Overview":t("p_"+p);if(location.hash!=="#"+p)history.replaceState(null,"","#"+p);var target=document.querySelector('.pg[data-p="'+p+'"]');if(target)target.scrollIntoView({behavior:"smooth",block:"start"});}
+$("hBan").onclick=function(){go("elders")};
+function ens(e){if(e.mood&&e.vit){if(!e.vit.bpDia)e.vit.bpDia=e.vit.bp.map(function(x){return Math.round(x*.66)});if(!e.vit.sugType)e.vit.sugType=e.vit.sug.map(function(){return "Fasting"});return}if(!e.mood)e.mood=[];if(!e.appts)e.appts=[];var r=prng(hs(e.name+"v")),a=[],b=[],w=[];for(var i=0;i<5;i++){a.push(Math.round(105+r()*50));b.push(Math.round(115+r()*28));w.push(+(60+r()*3).toFixed(1))}e.vit={sug:a,bp:b,bpDia:b.map(function(x){return Math.max(55,Math.round(x*.66))}),sugType:a.map(function(){return "Fasting"}),wt:w}}
+function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function renderOverview(){if(!$("overviewStats"))return;var allM=elders.reduce(function(a,e){return a.concat(e.meds||[])},[]),pendingM=allM.filter(function(m){return m.st==="pending"||m.st==="due"}).length,alerts=elders.filter(function(e){return e.st==="alr"}).length;$("overviewStats").innerHTML=[[elders.length,"Registered elders"],[pendingM,"Medicine tasks pending"],[alerts,"Active alerts"],[events.length,"Recent events"]].map(function(x){return'<div class="overview-stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join("")}
+$("roleMode").onchange=function(){var role=this.value;document.body.classList.remove("role-elder","role-doctor");if(role==="elder")document.body.classList.add("role-elder");if(role==="doctor")document.body.classList.add("role-doctor");var elderOnly=["elder","mood","vitals","meds","sos","call"];if(role==="elder")go("elder");else if(role==="doctor")go("report");else go("home");};
+function renderTiles(){$("tiles").innerHTML=TL.map(function(x){return'<button class="tile" data-g="'+x[0]+'"><span class="tile-index">'+x[1]+'</span><span class="tile-name">'+esc(t("p_"+x[0]))+'</span><span class="tile-arrow">↗</span></button>'}).join("");
+ $("tiles").querySelectorAll("button").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-g"))}})}
+function renderHome(){var e=elders[sel],L={ok:["c-ok","ok"],chk:["c-warn","chk"],alr:["c-crit","alr"]}[e.st];
+ $("hBan").innerHTML="<span>"+esc(t("monH"))+": <b>"+esc(e.name)+'</b> <span class="chip '+L[0]+'">'+t(L[1])+'</span></span><span class="note">'+esc(t("change"))+" ›</span>"}
+function renderMood(){var e=elders[sel],l=e.mood.slice(-7),loc=lang==="ta"?"ta-IN":"en-IN";
+ $("moodB").innerHTML=EM.map(function(x,i){return'<button class="em" data-m="'+i+'" aria-label="'+x+'">'+x+"</button>"}).join("");
+ $("moodB").querySelectorAll("button").forEach(function(b){b.onclick=function(){var by=$("moodBy").value;e.mood.push({d:new Date().toLocaleDateString(loc,{weekday:"short"})+" "+now(),v:+b.getAttribute("data-m"),by:by});addLog(t("l_mood",{name:e.name,e:b.textContent})+" · "+t("recordedBy",{who:by}));renderAll()}});
+ $("moodH").innerHTML=l.map(function(x){return"<span><i>"+EM[x.v]+"</i>"+esc(x.d)+"<small> · "+esc(x.by||"elder")+"</small></span>"}).join("");
+ var a=l.length?Math.round(l.reduce(function(s,x){return s+x.v},0)/l.length):-1;
+ $("moodAvg").textContent=a<0?t("moodNone"):t("moodAvg",{e:EM[a]})+(l.length>1&&l[l.length-1].v<=1&&l[l.length-2].v<=1?" "+t("moodLow"):"")}
+$("moodVoice").onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert(t("voiceUnavailable"));return}var rec=new SR();rec.lang=lang==="ta"?"ta-IN":"en-IN";rec.onresult=function(ev){var said=ev.results[0][0].transcript;var v=said.toLowerCase(),idx=v.match(/(sad|bad|low|சோகம்|கவலை)/)?1:v.match(/(happy|good|நல்லா|மகிழ்ச்சி)/)?4:2;var e=elders[sel],by=$("moodBy").value;e.mood.push({d:now(),v:idx,by:by,voice:said});addLog("Voice mood: "+said+" · "+e.name);renderAll()};rec.start()};
+function renderVit(){var e=elders[sel],c=VM[vm],a=e.vit[vm];
+ $("vitT").innerHTML=Object.keys(VM).map(function(k){return'<button data-v="'+k+'" class="'+(k===vm?"sel":"")+'">'+esc(t(VM[k][0]))+"</button>"}).join("");
+ $("vitT").querySelectorAll("button").forEach(function(b){b.onclick=function(){vm=b.getAttribute("data-v");renderVit()}});
+ $("vvL").textContent=t(c[0])+" ("+c[1]+")";
+ $("vExtraWrap").hidden=vm!=="bp";$("sugarTypeWrap").hidden=vm!=="sug";$("vExtraL").textContent=t("dia");
+ $("vitC").innerHTML=a.slice(-7).map(function(v,i){var bad=v<c[2]||v>c[3],extra=vm==="bp"?" / "+(e.vit.bpDia.slice(-7)[i]||"–"):vm==="sug"?" · "+(e.vit.sugType.slice(-7)[i]||"Fasting"):"";return'<div class="vb"><span>'+v+esc(extra)+'</span><em><i class="'+(bad?"bad":"")+'" style="width:'+Math.min(100,v/c[4]*100)+'%"></i></em></div>'}).join("");
+ var z=a[a.length-1];$("vitN").textContent=z!==undefined&&(z<c[2]||z>c[3])?t("vHigh"):""}
+$("vAdd").onclick=function(){var v=parseFloat($("vv").value);if(!(v>0))return;var e=elders[sel];if(vm==="bp"){var dia=parseFloat($("vExtra").value);if(!(dia>0)){alert("Enter the diastolic (lower) BP value too.");return}e.vit.bp.push(v);e.vit.bpDia.push(dia)}else if(vm==="sug"){e.vit.sug.push(v);e.vit.sugType.push($("sugarType").value)}else e.vit.wt.push(v);$("vv").value="";$("vExtra").value="";addLog(t("l_vit",{name:e.name,k:t(VM[vm][0]),v:v}));renderVit();renderReport()};
+function renderAppts(){var e=elders[sel],td=new Date(iso(new Date())),L=e.appts;$("apE").hidden=L.length>0;
+ $("apL").innerHTML=L.map(function(x){var d=Math.round((new Date(x.d)-td)/864e5),c=d<0?["c-mute","apPast"]:d===0?["c-warn","apToday"]:d<=2?["c-warn","apSoon"]:["c-ok","apUp"];return'<li style="align-items:center"><time>'+esc(x.d)+'</time><span style="flex:1">'+esc(x.n)+'</span><span class="chip '+c[0]+'">'+t(c[1])+"</span></li>"}).join("")}
+$("apAdd").onclick=function(){var n=$("ad").value.trim(),d=$("adt").value;if(!n||!d)return;var e=elders[sel];e.appts.push({n:n,d:d});e.appts.sort(function(a,b){return a.d<b.d?-1:1});$("ad").value="";addLog(t("l_appt",{name:e.name,n:n,d:d}));renderAppts();renderReport()};
+function tel(p){return p?"tel:"+p.replace(/\s/g,""):null}
+function renderCall(){var e=elders[sel],B=[[tel(e.phone),"cFam",e.phone,""],[tel(e.phone2),"cDoc",e.phone2,""],["tel:108","cAmb","108"," amb"]];
+ $("callB").innerHTML=B.map(function(x){return x[0]?'<a class="callb'+x[3]+'" href="'+esc(x[0])+'">📞 '+esc(t(x[1]))+"<small>"+esc(x[2])+"</small></a>":'<span class="callb c-mute">'+esc(t(x[1]))+"<small>"+esc(t("phNone"))+"</small></span>"}).join("");
+ $("qmB").innerHTML=["qm1","qm2","qm3"].map(function(k){return'<button data-q="'+k+'">'+esc(t(k))+"</button>"}).join("");
+ $("qmB").querySelectorAll("button").forEach(function(b){b.onclick=function(){var m=t(b.getAttribute("data-q"));speak(m);addLog(t("l_qm",{name:e.name,m:m}))}})}
+function renderReport(){var e=elders[sel],m=e.meds,tk=m.filter(function(x){return x.st==="taken"}).length,ms=m.filter(function(x){return x.st==="missed"}).length,pc=m.length?Math.round(tk/m.length*100):0;
+ $("rpS").innerHTML=[[pc+"%","rpMeds"],[ms,"stM"],[e.sos||0,"stS"]].map(function(a){return'<div class="stat"><b>'+a[0]+"</b>"+esc(t(a[1]))+"</div>"}).join("");
+ var l=e.mood.slice(-7),a=l.length?EM[Math.round(l.reduce(function(s,x){return s+x.v},0)/l.length)]:"–",V=e.vit,
+ nx=e.appts.filter(function(x){return x.d>=iso(new Date())})[0],q=heatData(e).filter(function(r){return r.slice(7,11).some(function(v){return v===0})}).length;
+ $("rpL").innerHTML=[t("rpMood")+": "+a,t("rpVit",{s:V.sug[V.sug.length-1],b:(V.bp[V.bp.length-1]+"/"+(V.bpDia||[]).slice(-1)[0]),w:V.wt[V.wt.length-1]}),t("rpNext")+": "+(nx?nx.n+" · "+nx.d:"–"),t("dips",{n:q})].map(function(x){return"<li><span>"+esc(x)+"</span></li>"}).join("")}
+$("rpP").onclick=function(){try{window.print()}catch(x){}$("rpH").hidden=false};
+function renderElder(){var e=elders[sel],x=e.meds.filter(function(m){return m.st!=="taken"})[0],c=$("elCall");
+ $("elHi").textContent=t("elHi",{name:e.name});
+ $("elMed").innerHTML=x?"<div>💊 <b>"+esc(x.n)+"</b> · "+esc(x.tm)+'</div><button class="eb okb2" id="elTk" style="min-height:70px;font-size:1.4rem;padding:16px;margin:10px 0 0">'+esc(t("taken"))+"</button>":"✅ "+esc(t("elDone"));
+ if(x)$("elTk").onclick=function(){markTaken(e,x)};
+ c.textContent="📞 "+t("cFam");if(e.phone)c.href=tel(e.phone);else c.removeAttribute("href")}
+$("elSos").onclick=function(){go("sos");$("sos").click()};
+$("elOk").onclick=function(){var e=elders[sel];if(ec)ecStop();e.st="ok";addLog(t("l_okay",{name:e.name}));renderElders();$("elHi").textContent=t("elThanks")};
+function renderAll(){elders.forEach(ens);document.querySelectorAll(".who").forEach(function(x){x.textContent=elders[sel].name});$("pt").textContent=pg==="home"?"":t("p_"+pg);
+ renderTiles();renderHome();renderOverview();renderMeds();renderStats();renderHeat();ladder();renderMood();renderVit();renderAppts();renderCall();renderReport();renderElder()}
+applyLang();go(location.hash.slice(1)||"home");window.onhashchange=function(){var p=location.hash.slice(1)||"home";if(TL.some(function(x){return x[0]===p})){$("pt").textContent=p==="home"?"Overview":t("p_"+p)}};
+})();
+</script>
+</body>
+</html>
